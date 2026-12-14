@@ -42,13 +42,14 @@ export default function LoginPage() {
     }
 
     if (prefill) {
-      const emailOrNama = prefill.registeredEmail || prefill.email || prefill.registeredNama || prefill.nama || '';
+      const nama = prefill.registeredNama || prefill.nama || '';
+      const email = prefill.registeredEmail || prefill.email || '';
       const pass = prefill.registeredPassword || prefill.password || '';
-      const nama = prefill.registeredNama || prefill.nama || emailOrNama;
 
-      setIdentifier(emailOrNama);
+      // Otomatis terisi nama lengkap sesuai permintaan user
+      setIdentifier(nama || email);
       setPassword(pass);
-      setRegisteredSuccess(nama);
+      setRegisteredSuccess(nama || email);
     }
   }, [location.state]);
 
@@ -84,8 +85,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto py-12 px-4">
-      <div className="bg-[#131D35] rounded-3xl border border-slate-800 p-8 shadow-2xl">
+    <div className="max-w-md mx-auto py-6 sm:py-12 px-1 sm:px-4">
+      <div className="bg-[#131D35] rounded-3xl border border-slate-800 p-5 sm:p-8 shadow-2xl">
         
         {/* Brand */}
         <div className="text-center mb-8">

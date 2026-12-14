@@ -30,7 +30,7 @@ export default function DashboardPage() {
     <div className="space-y-12 pb-16">
       
       {/* Hero Banner - Resembling the official VINIX7 LMS Dashboard */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0052CC] via-[#0047BA] to-[#003399] text-white p-6 sm:p-10 shadow-2xl border border-blue-500/20">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0052CC] via-[#0047BA] to-[#003399] text-white p-5 sm:p-8 lg:p-10 shadow-2xl border border-blue-500/20">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
           
           {/* Left: User Welcome & CTA */}
@@ -73,7 +73,7 @@ export default function DashboardPage() {
           </div>
 
           {/* Right: Circular Progress Metric (Sesuai ring widget di dashboard resmi) */}
-          <div className="flex items-center gap-5 p-5 bg-[#091024]/50 backdrop-blur-md rounded-2xl border border-white/10 self-start lg:self-auto shrink-0 shadow-lg">
+          <div className="flex items-center justify-center sm:justify-start gap-5 p-4 sm:p-5 bg-[#091024]/50 backdrop-blur-md rounded-2xl border border-white/10 w-full sm:w-auto lg:self-auto shrink-0 shadow-lg">
             <div className="relative w-20 h-20 flex items-center justify-center">
               <svg className="w-full h-full -rotate-90" viewBox="0 0 36 36">
                 <path
@@ -216,7 +216,7 @@ export default function DashboardPage() {
 
       {/* Featured Courses Overview */}
       <section>
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-6">
           <div>
             <h2 className="text-xl font-extrabold text-white tracking-tight">
               Kurikulum 10 Modul Berjenjang
@@ -234,8 +234,8 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.slice(0, 6).map((course) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6">
+          {courses.slice(0, 8).map((course) => (
             <CourseCard key={course.id} course={course} />
           ))}
         </div>

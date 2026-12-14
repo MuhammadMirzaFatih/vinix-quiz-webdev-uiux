@@ -164,7 +164,7 @@ export default function ExamPage() {
   const unansweredCount = totalQuestions - answeredCount;
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-24">
+    <div className="max-w-5xl 2xl:max-w-6xl mx-auto space-y-6 pb-24">
       
       {/* Top Header Workspace */}
       <div className="bg-[#131D35] rounded-3xl border border-slate-800 p-4 sm:p-6 shadow-xl flex flex-wrap items-center justify-between gap-4">
@@ -192,7 +192,7 @@ export default function ExamPage() {
         </div>
 
         {/* Counter Badge */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto pt-3 sm:pt-0 border-t sm:border-t-0 border-slate-800">
           <div className="text-right">
             <p className="text-[11px] font-bold text-slate-400 uppercase">Terjawab</p>
             <p className="text-sm font-black text-white">
@@ -212,7 +212,7 @@ export default function ExamPage() {
 
       {/* Question Number Navigation Grid (1 to 15) */}
       <div className="bg-[#131D35] rounded-2xl border border-slate-800 p-4 shadow-xl">
-        <div className="flex items-center justify-between mb-3 text-xs font-bold text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs font-bold text-slate-300">
           <span>Navigasi Nomor Soal:</span>
           <div className="flex items-center gap-4 text-[11px]">
             <span className="flex items-center gap-1.5 text-slate-400">
@@ -269,22 +269,22 @@ export default function ExamPage() {
       />
 
       {/* Bottom Prev / Next Navigation Controls */}
-      <div className="flex items-center justify-between gap-4 pt-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         <button
           type="button"
           onClick={() => setActiveQuestionIndex(prev => Math.max(0, prev - 1))}
           disabled={activeQuestionIndex === 0}
-          className={`flex items-center gap-2 px-5 py-3 rounded-xl border text-xs font-bold transition-all ${
+          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2.5 sm:py-3 rounded-xl border text-xs font-bold transition-all ${
             activeQuestionIndex === 0
               ? 'opacity-40 cursor-not-allowed bg-[#0D152A] border-slate-800 text-slate-600'
               : 'bg-[#131D35] border-slate-700 text-slate-200 hover:bg-[#182542] hover:text-white'
           }`}
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Soal Sebelumnya</span>
+          <span>Sebelumnya</span>
         </button>
 
-        <span className="text-xs font-bold text-slate-400">
+        <span className="text-xs font-bold text-slate-400 order-last sm:order-none w-full sm:w-auto text-center">
           Soal {activeQuestionIndex + 1} dari {totalQuestions}
         </span>
 
@@ -292,19 +292,19 @@ export default function ExamPage() {
           <button
             type="button"
             onClick={() => setActiveQuestionIndex(prev => Math.min(totalQuestions - 1, prev + 1))}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0052CC] hover:bg-blue-600 text-white text-xs font-bold transition-all shadow-md"
+            className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#0052CC] hover:bg-blue-600 text-white text-xs font-bold transition-all shadow-md"
           >
-            <span>Soal Selanjutnya</span>
+            <span>Selanjutnya</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         ) : (
           <button
             type="button"
             onClick={() => setConfirmModalOpen(true)}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FBE156] hover:bg-yellow-400 text-[#0A1124] text-xs font-black transition-all shadow-md"
+            className="flex items-center gap-1.5 sm:gap-2 px-4 sm:px-6 py-2.5 sm:py-3 rounded-xl bg-[#FBE156] hover:bg-yellow-400 text-[#0A1124] text-xs font-black transition-all shadow-md"
           >
             <Send className="w-4 h-4" />
-            <span>Selesai &amp; Kirim Jawaban</span>
+            <span>Selesai &amp; Kirim</span>
           </button>
         )}
       </div>

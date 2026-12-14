@@ -142,7 +142,7 @@ export default function CourseDetailPage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto py-12 animate-pulse space-y-6">
+      <div className="max-w-6xl 2xl:max-w-7xl mx-auto py-12 animate-pulse space-y-6">
         <div className="h-8 w-48 bg-slate-800 rounded-lg" />
         <div className="h-44 bg-[#131D35] rounded-3xl border border-slate-800" />
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -174,7 +174,7 @@ export default function CourseDetailPage() {
   const sectionsRead = completedList.length;
 
   return (
-    <div className="max-w-5xl mx-auto space-y-8 pb-20">
+    <div className="max-w-6xl 2xl:max-w-7xl mx-auto space-y-8 pb-20">
       
       {/* Toast alert */}
       {toastMessage && (
@@ -429,11 +429,11 @@ export default function CourseDetailPage() {
                 </div>
 
                 {/* Embedded PDF Viewer (Google Drive or Native Object) */}
-                <div className="relative w-full rounded-2xl overflow-hidden border border-slate-800 bg-[#090E20] shadow-inner min-h-[620px]">
+                <div className="relative w-full rounded-2xl overflow-hidden border border-slate-800 bg-[#090E20] shadow-inner min-h-[360px] sm:min-h-[520px] lg:min-h-[620px]">
                   {getPdfEmbedUrl(activePdfUrl).includes('drive.google.com') || getPdfEmbedUrl(activePdfUrl).includes('docs.google.com') ? (
                     <iframe
                       src={getPdfEmbedUrl(activePdfUrl)}
-                      className="w-full h-[650px] border-0 rounded-2xl bg-white shadow-xs"
+                      className="w-full h-[55vh] min-h-[360px] sm:h-[540px] lg:h-[650px] border-0 rounded-2xl bg-white shadow-xs"
                       allow="autoplay"
                       title={currentSection?.judul}
                     />
@@ -441,11 +441,11 @@ export default function CourseDetailPage() {
                     <object
                       data={`${activePdfUrl}#toolbar=1`}
                       type="application/pdf"
-                      className="w-full h-[640px] block"
+                      className="w-full h-[55vh] min-h-[360px] sm:h-[540px] lg:h-[640px] block"
                     >
                       <iframe
                         src={`${activePdfUrl}#toolbar=1`}
-                        className="w-full h-[640px] border-0"
+                        className="w-full h-[55vh] min-h-[360px] sm:h-[540px] lg:h-[640px] border-0"
                         title={currentSection?.judul}
                       >
                         <div className="flex flex-col items-center justify-center p-8 bg-[#0D152A] text-center space-y-4 h-full">
@@ -537,7 +537,7 @@ export default function CourseDetailPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
                 <button
                   type="button"
                   onClick={() => currentSection && handleMarkComplete(currentSection.urutan)}

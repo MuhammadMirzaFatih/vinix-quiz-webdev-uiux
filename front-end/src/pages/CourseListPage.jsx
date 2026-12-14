@@ -39,10 +39,10 @@ export default function CourseListPage() {
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#0D152A] rounded-xl border border-slate-800 self-start md:self-auto overflow-x-auto">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-1.5 p-1 bg-[#0D152A] rounded-xl border border-slate-800 w-full md:w-auto">
           <button
             onClick={() => setFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-center whitespace-nowrap ${
               filter === 'all'
                 ? 'bg-[#FBE156] text-[#0A1124] shadow-sm font-black'
                 : 'text-slate-400 hover:text-white'
@@ -52,7 +52,7 @@ export default function CourseListPage() {
           </button>
           <button
             onClick={() => setFilter('unlocked')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-center whitespace-nowrap ${
               filter === 'unlocked'
                 ? 'bg-[#0052CC] text-white shadow-sm'
                 : 'text-slate-400 hover:text-sky-300'
@@ -62,7 +62,7 @@ export default function CourseListPage() {
           </button>
           <button
             onClick={() => setFilter('passed')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-center whitespace-nowrap ${
               filter === 'passed'
                 ? 'bg-emerald-600 text-white shadow-sm'
                 : 'text-slate-400 hover:text-emerald-300'
@@ -72,7 +72,7 @@ export default function CourseListPage() {
           </button>
           <button
             onClick={() => setFilter('locked')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-center whitespace-nowrap ${
               filter === 'locked'
                 ? 'bg-slate-700 text-white shadow-sm'
                 : 'text-slate-400 hover:text-white'
@@ -85,7 +85,7 @@ export default function CourseListPage() {
 
       {/* Courses Grid */}
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6">
           {[1, 2, 3, 4, 5, 6].map(n => (
             <CourseCardSkeleton key={n} />
           ))}
@@ -101,7 +101,7 @@ export default function CourseListPage() {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 sm:gap-6">
           {filteredCourses.map(course => (
             <CourseCard key={course.id} course={course} />
           ))}

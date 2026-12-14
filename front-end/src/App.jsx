@@ -43,9 +43,9 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <ProgressProvider>
-          <div className="flex flex-col min-h-screen bg-[#0B132B] text-slate-100 font-sans">
+          <div className="flex flex-col min-h-screen bg-[#0B132B] text-slate-100 font-sans overflow-x-hidden">
             <Navbar />
-            <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            <main className="flex-1 w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 pt-5 sm:pt-8">
               <Routes>
                 {/* Rute Autentikasi Terbuka */}
                 <Route path="/register" element={<RegisterPage />} />

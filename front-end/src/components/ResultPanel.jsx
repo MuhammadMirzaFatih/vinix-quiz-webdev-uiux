@@ -32,7 +32,7 @@ export default function ResultPanel({ result, courseId, nextCourseId }) {
 
   return (
     <div
-      className={`rounded-3xl border p-6 sm:p-10 shadow-2xl transition-all ${
+      className={`rounded-3xl border p-5 sm:p-10 shadow-2xl transition-all ${
         isPassed
           ? 'bg-gradient-to-br from-[#131D35] via-[#10243E] to-[#0D1B2A] border-emerald-500/40'
           : 'bg-gradient-to-br from-[#131D35] via-[#241726] to-[#1F131D] border-rose-500/40'
@@ -41,9 +41,9 @@ export default function ResultPanel({ result, courseId, nextCourseId }) {
       <div className="flex flex-col md:flex-row items-center justify-between gap-8">
         
         {/* Left: Badge & Pass Status */}
-        <div className="flex items-center gap-6 text-center md:text-left">
+        <div className="flex flex-col sm:flex-row items-center gap-5 sm:gap-6 text-center sm:text-left">
           <div
-            className={`w-24 h-24 rounded-3xl flex items-center justify-center font-black text-3xl shadow-inner shrink-0 ${
+            className={`w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex items-center justify-center font-black text-2xl sm:text-3xl shadow-inner shrink-0 ${
               isPassed
                 ? 'bg-emerald-500 text-white ring-8 ring-emerald-950/80 shadow-emerald-900'
                 : 'bg-rose-500 text-white ring-8 ring-rose-950/80 shadow-rose-900'
@@ -53,7 +53,7 @@ export default function ResultPanel({ result, courseId, nextCourseId }) {
           </div>
 
           <div>
-            <div className="flex items-center justify-center md:justify-start gap-2 mb-2">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-2">
               <span
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border ${
                   isPassed

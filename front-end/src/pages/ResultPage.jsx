@@ -47,7 +47,7 @@ export default function ResultPage() {
 
   if (loading) {
     return (
-      <div className="max-w-4xl mx-auto py-16 text-center animate-pulse space-y-6">
+      <div className="max-w-5xl 2xl:max-w-6xl mx-auto py-16 text-center animate-pulse space-y-6">
         <div className="w-1/3 h-8 bg-slate-800 rounded mx-auto" />
         <div className="h-64 bg-[#131D35] rounded-3xl border border-slate-800" />
         <div className="h-40 bg-[#131D35] rounded-2xl border border-slate-800" />
@@ -89,10 +89,10 @@ export default function ResultPage() {
   });
 
   return (
-    <div className="max-w-4xl mx-auto space-y-10 pb-24">
+    <div className="max-w-5xl 2xl:max-w-6xl mx-auto space-y-10 pb-24">
       
       {/* Top Breadcrumb */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
           to={`/courses/${attempt.courseId}`}
           className="inline-flex items-center gap-2 text-xs font-bold text-slate-400 hover:text-[#FBE156] transition-colors"
@@ -146,7 +146,7 @@ export default function ResultPage() {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto shrink-0">
             <Link
               to={`/courses/${attempt.courseId}`}
               className="px-4 py-2.5 rounded-xl border border-slate-700 text-xs font-bold text-slate-300 hover:bg-[#0D152A] hover:text-white transition-colors"
@@ -183,7 +183,7 @@ export default function ResultPage() {
           </div>
 
           {/* Filter Review Buttons */}
-          <div className="flex items-center gap-1 bg-[#0D152A] p-1 rounded-xl self-start sm:self-auto border border-slate-800">
+          <div className="flex flex-wrap items-center gap-1 bg-[#0D152A] p-1 rounded-xl w-full sm:w-auto border border-slate-800">
             <button
               onClick={() => setFilterMode('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${

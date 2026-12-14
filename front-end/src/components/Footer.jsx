@@ -4,7 +4,7 @@ import { GraduationCap, ShieldCheck, Heart } from 'lucide-react';
 export default function Footer() {
   return (
     <footer className="bg-[#090E20] border-t border-slate-800 mt-20 text-slate-400">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="w-full max-w-7xl xl:max-w-[1440px] 2xl:max-w-[1680px] mx-auto px-3 sm:px-6 lg:px-8 xl:px-10 py-8 sm:py-10">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           
           <div className="flex items-center gap-3">

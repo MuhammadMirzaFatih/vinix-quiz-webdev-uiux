@@ -61,8 +61,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="max-w-md mx-auto py-12 px-4">
-      <div className="bg-[#131D35] rounded-3xl border border-slate-800 p-8 shadow-2xl">
+    <div className="max-w-md mx-auto py-6 sm:py-12 px-1 sm:px-4">
+      <div className="bg-[#131D35] rounded-3xl border border-slate-800 p-5 sm:p-8 shadow-2xl">
         <div className="text-center mb-8">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-[#0052CC] to-sky-400 flex items-center justify-center text-white mx-auto shadow-lg shadow-blue-950/40 mb-3">
             <GraduationCap className="w-6 h-6" />

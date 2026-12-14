@@ -49,7 +49,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-16">
+    <div className="max-w-5xl 2xl:max-w-6xl mx-auto space-y-8 pb-16">
       
       {/* Header */}
       <div className="pb-6 border-b border-slate-800">
