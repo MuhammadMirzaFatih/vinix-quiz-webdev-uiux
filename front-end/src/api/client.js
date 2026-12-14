@@ -6,14 +6,22 @@
 import {
   INITIAL_COURSES,
   MOCK_QUESTIONS,
+  resolveCourseId,
   getStoredProgress,
   saveStoredProgress,
   getStoredAttempts,
-  saveStoredAttempts
+  saveStoredAttempts,
+  clearStoredUserState
 } from './mockData';
+import { evaluateEssay, calculateFinalScore } from './scoringEngine';
 
-export const USE_REAL_BACKEND = true;
-export const API_BASE_URL = import.meta.env?.VITE_API_URL || 'http://localhost:5000/api';
+const ENV_API_URL = (import.meta.env?.VITE_API_URL || '').trim();
+const isDevLocal = Boolean(import.meta.env?.DEV)
+  && typeof window !== 'undefined'
+  && ['localhost', '127.0.0.1'].includes(window.location.hostname);
+
+export const USE_REAL_BACKEND = Boolean(ENV_API_URL) || isDevLocal;
+export const API_BASE_URL = ENV_API_URL || 'http://localhost:5000/api';
 
 const DEMO_ACCOUNT = {
   nama: 'Peserta Magang VINIX7',
@@ -109,12 +117,6 @@ async function handleResponse(res) {
   return data;
 }
 
-/** Helper text normalizer for mock essay evaluation */
-function normalize(str) {
-  if (!str) return '';
-  return str.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
-}
-
 export const apiClient = {
   // 1. Auth: Login
   async login(emailOrNama, password) {
@@ -130,25 +132,39 @@ export const apiClient = {
       return data;
     }
 
-    await new Promise(r => setTimeout(r, 300));
+    await new Promise(r => setTimeout(r, 200));
     const registeredUsers = JSON.parse(localStorage.getItem('vinix7_registered_users') || '[]');
     const clean = (emailOrNama || '').toLowerCase().trim();
-    const matched = registeredUsers.find(u => 
-      (u.email && u.email.toLowerCase() === clean) || 
+    const candidates = [
+      ...registeredUsers,
+      {
+        id: 'u-demo-vinix7',
+        nama: DEMO_ACCOUNT.nama,
+        email: DEMO_ACCOUNT.email,
+        password: DEMO_ACCOUNT.password,
+        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
+      }
+    ];
+
+    const matched = candidates.find(u =>
+      (u.email && u.email.toLowerCase() === clean) ||
       (u.nama && u.nama.toLowerCase() === clean) ||
-      (u.nama && u.nama.toLowerCase().includes(clean))
+      (clean.length >= 3 && u.nama && u.nama.toLowerCase().includes(clean))
     );
 
-    const user = matched ? {
+    if (!matched) {
+      throw new Error('Akun belum terdaftar. Silakan daftar terlebih dahulu atau gunakan Akun Demo.');
+    }
+
+    if (matched.password && password !== matched.password) {
+      throw new Error('Kata sandi tidak sesuai. Silakan periksa kembali kata sandi Anda.');
+    }
+
+    const user = {
       id: matched.id,
       nama: matched.nama,
       email: matched.email,
       avatar: matched.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
-    } : {
-      id: 'u-' + Date.now(),
-      nama: emailOrNama.includes('@') ? emailOrNama.split('@')[0] : emailOrNama,
-      email: emailOrNama.includes('@') ? emailOrNama : `${emailOrNama.toLowerCase().replace(/\s+/g, '')}@vinix7.com`,
-      avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
     };
 
     localStorage.setItem('vinix7_user', JSON.stringify(user));
@@ -165,22 +181,30 @@ export const apiClient = {
         body: JSON.stringify({ nama, email, password })
       });
       const data = await handleResponse(res);
-      // Simpan ke local mock storage sebagai cadangan
       const registeredUsers = JSON.parse(localStorage.getItem('vinix7_registered_users') || '[]');
       registeredUsers.push({ id: data.user?.id || 'u-' + Date.now(), nama, email, password });
       localStorage.setItem('vinix7_registered_users', JSON.stringify(registeredUsers));
       return data;
     }
 
-    await new Promise(r => setTimeout(r, 400));
+    await new Promise(r => setTimeout(r, 250));
+    const cleanEmail = (email || '').trim().toLowerCase();
+    const registeredUsers = JSON.parse(localStorage.getItem('vinix7_registered_users') || '[]');
+
+    if (
+      cleanEmail === DEMO_ACCOUNT.email.toLowerCase() ||
+      registeredUsers.some(u => (u.email || '').toLowerCase() === cleanEmail)
+    ) {
+      throw new Error('Email sudah terdaftar. Silakan langsung masuk ke akun Anda.');
+    }
+
     const newUser = {
       id: 'u-' + Date.now(),
       nama: (nama || 'Peserta Magang').trim(),
-      email: email.trim(),
+      email: cleanEmail,
       password,
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80'
     };
-    const registeredUsers = JSON.parse(localStorage.getItem('vinix7_registered_users') || '[]');
     registeredUsers.push(newUser);
     localStorage.setItem('vinix7_registered_users', JSON.stringify(registeredUsers));
     return { success: true, user: newUser };
@@ -264,17 +288,19 @@ export const apiClient = {
       };
     }
 
-    await new Promise(r => setTimeout(r, 200));
-    const course = INITIAL_COURSES.find(c => c.id === courseId);
+    await new Promise(r => setTimeout(r, 150));
+    const resolvedId = resolveCourseId(courseId);
+    const course = INITIAL_COURSES.find(c => c.id === resolvedId);
     if (!course) throw new Error('Course tidak ditemukan');
 
     const progressMap = getStoredProgress();
-    const prog = progressMap[courseId] || { status: 'locked', bagianSelesai: [], nilaiTerbaik: 0 };
+    const prog = progressMap[resolvedId] || { status: 'locked', bagianSelesai: [], nilaiTerbaik: 0 };
 
     return {
       ...course,
       status: prog.status,
       bagianSelesai: prog.bagianSelesai,
+      bagian_selesai: prog.bagianSelesai,
       nilaiTerbaik: prog.nilaiTerbaik
     };
   },
@@ -295,22 +321,23 @@ export const apiClient = {
       };
     }
 
-    await new Promise(r => setTimeout(r, 150));
+    await new Promise(r => setTimeout(r, 120));
+    const resolvedId = resolveCourseId(courseId);
     const progressMap = getStoredProgress();
-    if (!progressMap[courseId]) {
-      progressMap[courseId] = { status: 'unlocked', bagianSelesai: [], nilaiTerbaik: 0 };
+    if (!progressMap[resolvedId]) {
+      progressMap[resolvedId] = { status: 'unlocked', bagianSelesai: [], nilaiTerbaik: 0 };
     }
 
-    if (!progressMap[courseId].bagianSelesai.includes(sectionUrutan)) {
-      progressMap[courseId].bagianSelesai.push(sectionUrutan);
-      progressMap[courseId].bagianSelesai.sort((a, b) => a - b);
+    if (!progressMap[resolvedId].bagianSelesai.includes(sectionUrutan)) {
+      progressMap[resolvedId].bagianSelesai.push(sectionUrutan);
+      progressMap[resolvedId].bagianSelesai.sort((a, b) => a - b);
       saveStoredProgress(progressMap);
     }
 
     return {
       success: true,
-      bagianSelesai: progressMap[courseId].bagianSelesai,
-      bagian_selesai: progressMap[courseId].bagianSelesai
+      bagianSelesai: progressMap[resolvedId].bagianSelesai,
+      bagian_selesai: progressMap[resolvedId].bagianSelesai
     };
   },
 
@@ -335,9 +362,10 @@ export const apiClient = {
       return data;
     }
 
-    await new Promise(r => setTimeout(r, 300));
+    await new Promise(r => setTimeout(r, 200));
+    const resolvedId = resolveCourseId(courseId);
     const attempts = getStoredAttempts();
-    const courseAttempts = attempts.filter(a => a.courseId === courseId);
+    const courseAttempts = attempts.filter(a => a.courseId === resolvedId);
     const lastAttempt = courseAttempts[courseAttempts.length - 1];
 
     if (lastAttempt && !lastAttempt.lulus && lastAttempt.cooldownUntil) {
@@ -358,7 +386,8 @@ export const apiClient = {
     if (attemptNumber === 2) setPaket = 'B';
     else if (attemptNumber >= 3) setPaket = 'C';
 
-    const rawQuestions = (MOCK_QUESTIONS[courseId] && MOCK_QUESTIONS[courseId][setPaket]) 
+    const rawQuestions = (MOCK_QUESTIONS[resolvedId] && MOCK_QUESTIONS[resolvedId][setPaket])
+      || MOCK_QUESTIONS[resolvedId]?.['A']
       || MOCK_QUESTIONS['c1']['A'];
 
     const pgQuestions = rawQuestions.filter(q => q.tipe === 'pilihan_ganda').sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
@@ -378,7 +407,7 @@ export const apiClient = {
 
     const newAttempt = {
       id: attemptId,
-      courseId,
+      courseId: resolvedId,
       attemptNumber,
       setPaket,
       mulai: new Date().toISOString(),
@@ -392,7 +421,7 @@ export const apiClient = {
 
     return {
       attemptId,
-      courseId,
+      courseId: resolvedId,
       attemptNumber,
       setPaket,
       questions: clientQuestions
@@ -410,66 +439,60 @@ export const apiClient = {
       return await handleResponse(res);
     }
 
-    await new Promise(r => setTimeout(r, 600));
+    await new Promise(r => setTimeout(r, 350));
+    const resolvedId = resolveCourseId(courseId);
     const attempts = getStoredAttempts();
     const attemptIndex = attempts.findIndex(a => a.id === attemptId);
     if (attemptIndex === -1) throw new Error('Attempt tidak valid');
 
     const attempt = attempts[attemptIndex];
-    const sourceQuestions = (MOCK_QUESTIONS[courseId] && MOCK_QUESTIONS[courseId][attempt.setPaket]) 
+    const sourceQuestions = (MOCK_QUESTIONS[resolvedId] && MOCK_QUESTIONS[resolvedId][attempt.setPaket])
+      || MOCK_QUESTIONS[resolvedId]?.['A']
       || MOCK_QUESTIONS['c1']['A'];
 
-    let totalPG = 0;
-    let totalEssay = 0;
-    const evaluatedQuestions = [];
-    const topicStats = {};
+    const pgSorted = sourceQuestions.filter(q => q.tipe === 'pilihan_ganda').sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+    const essaySorted = sourceQuestions.filter(q => q.tipe === 'essay').sort((a, b) => (a.urutan || 0) - (b.urutan || 0));
+    const orderedQuestions = [...pgSorted, ...essaySorted];
 
-    for (const q of sourceQuestions) {
+    const evaluatedQuestions = [];
+
+    for (let idx = 0; idx < orderedQuestions.length; idx++) {
+      const q = orderedQuestions[idx];
       const studentAns = submittedAnswers[q.id];
       let poin = 0;
       let label = 'Salah';
       let feedback = '';
 
       if (q.tipe === 'pilihan_ganda') {
-        const isCorrect = studentAns === q.kunciJawaban;
+        const selectedOpt = (q.options || []).find(opt => opt.id === studentAns);
+        const isCorrect = Boolean(selectedOpt && (selectedOpt.is_correct || selectedOpt.poin > 0 || selectedOpt.id === q.kunciJawaban));
         poin = isCorrect ? 10 : 0;
         label = isCorrect ? 'Tepat' : 'Salah';
-        feedback = q.pembahasan || (isCorrect ? 'Jawaban Anda benar!' : 'Jawaban Anda kurang tepat.');
-        totalPG += poin;
+        feedback = selectedOpt?.umpan_balik || q.pembahasan || (isCorrect ? 'Jawaban Anda benar.' : 'Jawaban Anda kurang tepat.');
       } else if (q.tipe === 'essay') {
-        const keywords = q.keywords || [];
-        const normAns = normalize(studentAns);
-        let matches = 0;
-        for (const kw of keywords) {
-          if (normAns.includes(normalize(kw))) matches++;
-        }
-        const ratio = keywords.length > 0 ? (matches / keywords.length) : 0;
+        const rubricObj = q.rubrik || {
+          kunci_jawaban: q.kunciJawabanIdeal || '',
+          kata_kunci: q.keywords || []
+        };
+        const evalResult = evaluateEssay(studentAns, q.keywords || [], rubricObj);
+        poin = evalResult.poin;
+        label = evalResult.label;
 
-        if (matches >= 2 || ratio >= 0.35) {
-          poin = 10;
-          label = 'Tepat';
-          feedback = 'Jawaban ringkas, tepat sasaran, dan poin kunci utama terpenuhi!';
-        } else if (matches >= 1 || ratio >= 0.2) {
-          poin = 8;
-          label = 'Kurang Tepat';
-          feedback = 'Konsep dasar sudah benar, tambahkan sedikit detail kata kunci materi.';
+        if (poin === 10) {
+          feedback = 'Jawaban sangat tepat, ringkas, dan mencakup poin kunci utama materi.';
+        } else if (poin >= 7) {
+          const missingText = evalResult.missingKeywords.length > 0
+            ? ` Tambahkan konsep: ${evalResult.missingKeywords.slice(0, 3).join(', ')}.`
+            : '';
+          feedback = `Konsep dasar sudah benar (Skor ${poin}/10).${missingText}`;
         } else {
-          poin = 0;
-          label = 'Salah';
-          feedback = 'Jawaban belum mencakup kata kunci utama dari materi slide.';
+          feedback = 'Jawaban belum mencakup kata kunci utama dari materi modul.';
         }
-        totalEssay += poin;
       }
-
-      if (!topicStats[q.topik]) {
-        topicStats[q.topik] = { earned: 0, possible: 0 };
-      }
-      topicStats[q.topik].earned += poin;
-      topicStats[q.topik].possible += 10;
 
       evaluatedQuestions.push({
         questionId: q.id,
-        urutan: q.urutan,
+        urutan: idx + 1,
         topik: q.topik,
         tipe: q.tipe,
         teks: q.teks,
@@ -482,14 +505,15 @@ export const apiClient = {
       });
     }
 
-    const rawScore = ((0.60 * (totalPG / 100)) + (0.40 * (totalEssay / 50))) * 100;
-    const finalScore = Math.round(rawScore);
-    const isPassed = finalScore >= 80;
-    const cooldownUntil = !isPassed ? new Date(Date.now() + 60 * 1000).toISOString() : null;
+    const {
+      nilaiAkhir: finalScore,
+      lulus: isPassed,
+      totalPG,
+      totalEssay,
+      weakTopics
+    } = calculateFinalScore(evaluatedQuestions);
 
-    const weakTopics = Object.entries(topicStats)
-      .filter(([_, stats]) => (stats.earned / stats.possible) < 0.7)
-      .map(([topik]) => topik);
+    const cooldownUntil = !isPassed ? new Date(Date.now() + 60 * 1000).toISOString() : null;
 
     attempt.selesai = new Date().toISOString();
     attempt.totalPG = totalPG;
@@ -504,17 +528,17 @@ export const apiClient = {
     saveStoredAttempts(attempts);
 
     const progressMap = getStoredProgress();
-    if (!progressMap[courseId]) {
-      progressMap[courseId] = { status: 'unlocked', bagianSelesai: [], nilaiTerbaik: 0 };
+    if (!progressMap[resolvedId]) {
+      progressMap[resolvedId] = { status: 'unlocked', bagianSelesai: [], nilaiTerbaik: 0 };
     }
 
-    if (finalScore > (progressMap[courseId].nilaiTerbaik || 0)) {
-      progressMap[courseId].nilaiTerbaik = finalScore;
+    if (finalScore > (progressMap[resolvedId].nilaiTerbaik || 0)) {
+      progressMap[resolvedId].nilaiTerbaik = finalScore;
     }
 
     if (isPassed) {
-      progressMap[courseId].status = 'passed';
-      const currentCourse = INITIAL_COURSES.find(c => c.id === courseId);
+      progressMap[resolvedId].status = 'passed';
+      const currentCourse = INITIAL_COURSES.find(c => c.id === resolvedId);
       if (currentCourse) {
         const nextCourse = INITIAL_COURSES.find(c => c.urutan === currentCourse.urutan + 1);
         if (nextCourse && progressMap[nextCourse.id]?.status === 'locked') {
@@ -635,8 +659,7 @@ export const apiClient = {
 
   // 11. Evaluator Control: Reset Ulang Seluruh Progres ke Awal
   async resetUserProgress() {
-    localStorage.removeItem('vinix7_progress_state');
-    localStorage.removeItem('vinix7_attempts_state');
+    clearStoredUserState();
 
     if (USE_REAL_BACKEND) {
       const res = await authFetch(`${API_BASE_URL}/me/progress/reset`, {
